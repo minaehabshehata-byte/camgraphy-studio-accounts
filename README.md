@@ -20,3 +20,4 @@ https://minaehabshehata-byte.github.io/camgraphy-studio-accounts/
 - **أندرويد (Chrome):** افتح الرابط ← القائمة (⋮) ← **تثبيت التطبيق**.
 
 لخطوات تفعيل المزامنة اللحظية بين أكتر من موبايل راجع [CLOUD_SETUP.md](./CLOUD_SETUP.md).
+.
