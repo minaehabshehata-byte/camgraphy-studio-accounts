@@ -1,0 +1,44 @@
+{
+  "name": "Camgraphy Studio — نظام الحسابات والمزامنة",
+  "short_name": "Camgraphy",
+  "description": "نظام حسابات Camgraphy Studio: متابعة الدخل والمصاريف الثابتة وصافي الربح والفصل بين الكاش والبنك/إنستاباي مع جرد الخزنة ومزامنة لحظية بين الأجهزة وصلاحيات الفريق.",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait-primary",
+  "dir": "rtl",
+  "lang": "ar",
+  "background_color": "#F4F6F3",
+  "theme_color": "#0F5C4D",
+  "categories": ["finance", "business", "productivity"],
+  "icons": [
+    {
+      "src": "./icons/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "./icons/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ],
+  "shortcuts": [
+    {
+      "name": "تسجيل معاملة جديدة",
+      "short_name": "معاملة جديدة",
+      "description": "إضافة دخل أو مصروف أو تحويل داخلي في ثوانٍ",
+      "url": "./index.html?action=add",
+      "icons": [{ "src": "./icons/icon-192.png", "sizes": "192x192" }]
+    },
+    {
+      "name": "جرد الخزنة والبنك",
+      "short_name": "الجرد",
+      "description": "مطابقة الرصيد الفعلي وحل الزيادة والعجز",
+      "url": "./index.html?tab=reconcile",
+      "icons": [{ "src": "./icons/icon-192.png", "sizes": "192x192" }]
+    }
+  ]
+}

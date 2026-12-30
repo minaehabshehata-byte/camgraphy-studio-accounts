@@ -1,0 +1,1088 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <meta name="theme-color" content="#0F5C4D">
+  <meta name="description" content="نظام حسابات Camgraphy Studio: متابعة الدخل والمصاريف الثابتة وصافي الربح والفصل بين الكاش والبنك/إنستاباي مع جرد الخزنة ومزامنة لحظية بين الأجهزة وصلاحيات الفريق.">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <meta name="apple-mobile-web-app-title" content="Camgraphy Studio">
+  <title>Camgraphy Studio — نظام حسابات الاستوديو</title>
+
+  <link rel="manifest" href="./manifest.webmanifest">
+  <link rel="icon" type="image/png" sizes="32x32" href="./icons/favicon-32.png">
+  <link rel="apple-touch-icon" sizes="180x180" href="./icons/apple-touch-icon.png">
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet">
+
+  <link rel="stylesheet" href="./styles.css">
+</head>
+<body>
+
+  <!-- PIN Lock Screen -->
+  <div id="pinOverlay" class="pin-overlay hidden" role="dialog" aria-modal="true" aria-labelledby="pinTitle">
+    <div class="pin-box">
+      <div class="pin-logo">
+        <img id="pinLogoImg" src="./icons/icon-192.png" alt="Camgraphy Studio Logo">
+      </div>
+      <h2 id="pinTitle" style="margin:0; font-size:1.2rem; font-family:var(--font-num);">Camgraphy Studio</h2>
+      <p style="margin:4px 0 14px; font-size:0.84rem; color:var(--ink-muted);">اختر حسابك وأدخل رمز الدخول (PIN)</p>
+
+      <div class="field" style="text-align:start;">
+        <label for="pinMemberSelect">المستخدم</label>
+        <select id="pinMemberSelect" class="select"></select>
+      </div>
+
+      <div id="pinDots" class="pin-dots" aria-label="خانة رمز الدخول">
+        <span class="pin-dot"></span>
+        <span class="pin-dot"></span>
+        <span class="pin-dot"></span>
+        <span class="pin-dot"></span>
+      </div>
+      <div id="pinError" class="pin-error"></div>
+
+      <div class="pin-pad" id="pinPad">
+        <button type="button" class="pin-key" data-digit="1">1</button>
+        <button type="button" class="pin-key" data-digit="2">2</button>
+        <button type="button" class="pin-key" data-digit="3">3</button>
+        <button type="button" class="pin-key" data-digit="4">4</button>
+        <button type="button" class="pin-key" data-digit="5">5</button>
+        <button type="button" class="pin-key" data-digit="6">6</button>
+        <button type="button" class="pin-key" data-digit="7">7</button>
+        <button type="button" class="pin-key" data-digit="8">8</button>
+        <button type="button" class="pin-key" data-digit="9">9</button>
+        <button type="button" class="pin-key" data-action="clear" aria-label="مسح الكل" style="font-size:0.85rem;">مسح</button>
+        <button type="button" class="pin-key" data-digit="0">0</button>
+        <button type="button" class="pin-key" data-action="back" aria-label="حذف رقم">⌫</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- App Shell -->
+  <div class="app-shell">
+    <!-- Desktop Sidebar -->
+    <aside class="sidebar" aria-label="القائمة الجانبية">
+      <div class="brand-block">
+        <div class="brand-logo">
+          <img id="sidebarLogoImg" src="./icons/icon-192.png" alt="Camgraphy Studio Logo">
+        </div>
+        <div class="brand-text">
+          <div class="brand-name" id="sidebarBrandName">Camgraphy Studio</div>
+          <div class="brand-sub">نظام الحسابات والمزامنة</div>
+        </div>
+      </div>
+
+      <button type="button" class="sidebar-cta" id="sidebarAddBtn">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" style="flex-shrink:0;"><path d="M12 5v14M5 12h14"/></svg>
+        <span>معاملة جديدة</span>
+      </button>
+
+      <nav class="sidebar-nav" id="sidebarNav">
+        <button type="button" class="nav-item active" data-view="dashboard">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="9" rx="1.5"/><rect x="14" y="3" width="7" height="5" rx="1.5"/><rect x="14" y="12" width="7" height="9" rx="1.5"/><rect x="3" y="16" width="7" height="5" rx="1.5"/></svg>
+          <span>الملخص الشهري</span>
+        </button>
+        <button type="button" class="nav-item" data-view="transactions">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"/></svg>
+          <span>سجل الحركات</span>
+        </button>
+        <button type="button" class="nav-item" data-view="fixed">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18M9 16l2 2 4-4"/></svg>
+          <span>المصاريف الثابتة</span>
+          <span class="nav-badge hidden" id="unpaidFixedBadge">0</span>
+        </button>
+        <button type="button" class="nav-item" data-view="reconcile">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v18M3 7h18M5 7l-2 7h6l-2-7M17 7l-2 7h6l-2-7"/></svg>
+          <span>الجرد والمستحقات</span>
+        </button>
+        <button type="button" class="nav-item" data-view="settings">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.604.852.997 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+          <span>الصلاحيات والمزامنة</span>
+        </button>
+      </nav>
+
+      <div class="sidebar-footer">
+        <button type="button" class="user-chip" id="userSwitchBtn" title="تبديل المستخدم أو قفل الشاشة">
+          <div class="user-avatar" id="activeUserAvatar">م</div>
+          <div class="user-meta">
+            <div class="user-name" id="activeUserName">المدير</div>
+            <div class="user-role" id="activeUserRole">مالك الاستوديو</div>
+          </div>
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M7 15l5 5 5-5M7 9l5-5 5 5"/></svg>
+        </button>
+      </div>
+    </aside>
+
+    <!-- Main Column -->
+    <div class="main-col">
+      <!-- Topbar -->
+      <header class="topbar">
+        <div class="topbar-start">
+          <div class="mobile-brand-logo">
+            <img id="mobileLogoImg" src="./icons/icon-192.png" alt="Camgraphy Studio">
+          </div>
+          <div class="page-heading">
+            <h1 class="page-title" id="pageTitle">الملخص الشهري</h1>
+            <div class="page-subtitle" id="pageSubtitle">Camgraphy Studio — متابعة الكاش والبنك وصافي الربح</div>
+          </div>
+        </div>
+
+        <div class="topbar-end">
+          <div class="month-bar" aria-label="اختيار الشهر">
+            <button type="button" class="month-btn" id="prevMonthBtn" aria-label="الشهر السابق">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M9 18l6-6-6-6"/></svg>
+            </button>
+            <span class="month-label" id="monthLabel">ديسمبر 2026</span>
+            <button type="button" class="month-btn" id="nextMonthBtn" aria-label="الشهر التالي">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M15 18l-6-6 6-6"/></svg>
+            </button>
+          </div>
+
+          <button type="button" class="sync-pill local" id="syncStatusBtn" title="حالة المزامنة اللحظية">
+            <span class="sync-dot"></span>
+            <span class="sync-text" id="syncStatusText">محلي + فوري بين التبويبات</span>
+          </button>
+
+          <button type="button" class="icon-btn" id="themeToggleBtn" title="تبديل المظهر الفاتح/الداكن" aria-label="تبديل المظهر">
+            <svg id="themeIcon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+          </button>
+
+          <button type="button" class="icon-btn" id="lockBtn" title="قفل الشاشة / تبديل المستخدم" aria-label="قفل الشاشة">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+          </button>
+        </div>
+      </header>
+
+      <!-- Main Scrollable Content -->
+      <main class="content">
+        <!-- Print-Only Branded Report Header -->
+        <div class="print-header">
+          <div style="display:flex; align-items:center; gap:12px;">
+            <img id="printLogoImg" src="./icons/icon-192.png" alt="Logo" style="width:48px; height:48px; border-radius:10px; object-fit:cover;">
+            <div>
+              <div style="font-size:1.3rem; font-weight:700; font-family:var(--font-num);" id="printBrandName">Camgraphy Studio</div>
+              <div style="font-size:0.85rem; color:#485954;">تقرير الحسابات الشهري</div>
+            </div>
+          </div>
+          <div style="text-align:end; font-size:0.84rem; color:#485954;">
+            <div id="printPeriodLabel"></div>
+            <div id="printDateLabel"></div>
+          </div>
+        </div>
+
+        <!-- Demo Data Banner -->
+        <div id="demoBanner" class="banner warn hidden no-print">
+          <div class="banner-text">
+            <span>🧪</span>
+            <span>البرنامج يعرض حالياً <strong>بيانات تجريبية</strong> عشان تشوف كل المزايا شغالة إزاي. لما تكون جاهز بأرقامك الحقيقية اضغط زر البدء من الصفر.</span>
+          </div>
+          <div class="banner-actions">
+            <button type="button" class="btn btn-primary btn-sm" id="bannerStartFreshBtn">ابدأ من الصفر بأرقامي</button>
+          </div>
+        </div>
+
+        <!-- ==================== VIEW 1: DASHBOARD ==================== -->
+        <section id="view-dashboard" class="view active" aria-label="الملخص الشهري">
+          <div class="kpi-grid" id="kpiGrid">
+            <div class="kpi-card hero">
+              <div class="kpi-label">
+                <span>إجمالي رصيد الاستوديو الحالي</span>
+                <span style="opacity:0.85; font-size:1rem;">🏦</span>
+              </div>
+              <div class="kpi-value" id="kpiTotalBalance">0 <span class="kpi-currency">ج.م</span></div>
+              <div class="kpi-splits">
+                <span class="split-item">💵 الخزنة كاش: <strong id="kpiCashBalance">0</strong></span>
+                <span class="split-item">💳 بنك / إنستاباي: <strong id="kpiBankBalance">0</strong></span>
+              </div>
+            </div>
+
+            <div class="kpi-card">
+              <div class="kpi-label">
+                <span>صافي ربح الشهر</span>
+                <span class="tag tag-neutral" id="kpiMarginBadge">0%</span>
+              </div>
+              <div class="kpi-value" id="kpiNetProfit">0 <span class="kpi-currency">ج.م</span></div>
+              <div class="kpi-splits">
+                <span id="kpiAdjNote">التحويلات الداخلية لا تؤثر على الربح</span>
+              </div>
+            </div>
+
+            <div class="kpi-card">
+              <div class="kpi-label">
+                <span>إجمالي الدخل</span>
+                <span class="tag tag-income">وارد</span>
+              </div>
+              <div class="kpi-value kpi-positive" id="kpiIncome">0 <span class="kpi-currency">ج.م</span></div>
+              <div class="kpi-splits">
+                <span class="split-item">كاش: <strong id="kpiIncomeCash">0</strong></span>
+                <span class="split-item">بنك: <strong id="kpiIncomeBank">0</strong></span>
+              </div>
+            </div>
+
+            <div class="kpi-card">
+              <div class="kpi-label">
+                <span>إجمالي المصاريف</span>
+                <span class="tag tag-expense">منصرف</span>
+              </div>
+              <div class="kpi-value kpi-negative" id="kpiExpense">0 <span class="kpi-currency">ج.م</span></div>
+              <div class="kpi-splits">
+                <span class="split-item">كاش: <strong id="kpiExpenseCash">0</strong></span>
+                <span class="split-item">بنك: <strong id="kpiExpenseBank">0</strong></span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Charts & Breakdown -->
+          <div class="dash-grid">
+            <div class="card">
+              <div class="card-header">
+                <div>
+                  <h2 class="card-title">اللي اتصرف اتصرف في إيه؟</h2>
+                  <p class="card-desc">اضغط على أي بند لعرض كل حركاته فوراً</p>
+                </div>
+                <span class="tag tag-neutral" id="expenseCatCount">0 بنود</span>
+              </div>
+              <div id="expenseBreakdownArea"></div>
+            </div>
+
+            <div class="card" style="display:flex; flex-direction:column; gap:18px;">
+              <div>
+                <div class="card-header" style="margin-bottom:8px;">
+                  <div>
+                    <h2 class="card-title">تغطية المصاريف الثابتة (نقطة التعادل)</h2>
+                    <p class="card-desc">أقل دخل لازم يغطي مصاريف الاستوديو الثابتة شهرياً</p>
+                  </div>
+                  <strong class="num" id="breakEvenPct" style="color:var(--brand); font-size:0.95rem;">0%</strong>
+                </div>
+                <div class="progress-wrap">
+                  <div class="progress-track">
+                    <div class="progress-fill" id="breakEvenBar" style="width:0%"></div>
+                  </div>
+                  <div class="progress-meta">
+                    <span id="breakEvenLeft">الدخل: 0</span>
+                    <span id="breakEvenRight">الثابت الشهري: 0</span>
+                  </div>
+                </div>
+              </div>
+
+              <div style="border-top:1px solid var(--border); padding-top:14px;">
+                <div class="card-header" style="margin-bottom:6px;">
+                  <div>
+                    <h2 class="card-title">حركة آخر 6 شهور</h2>
+                    <p class="card-desc">مقارنة سريعة بين الدخل والمصاريف</p>
+                  </div>
+                  <div style="display:flex; gap:10px; font-size:0.74rem; color:var(--ink-muted);">
+                    <span><i style="display:inline-block;width:8px;height:8px;background:var(--income);border-radius:2px;margin-inline-end:3px;"></i>دخل</span>
+                    <span><i style="display:inline-block;width:8px;height:8px;background:var(--expense);border-radius:2px;margin-inline-end:3px;"></i>مصروف</span>
+                  </div>
+                </div>
+                <div class="bar-chart" id="sixMonthChart"></div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Unpaid Fixed Alert + Recent Transactions -->
+          <div class="dash-grid">
+            <div class="card">
+              <div class="card-header">
+                <div>
+                  <h2 class="card-title">مصاريف ثابتة مستحقة هذا الشهر</h2>
+                  <p class="card-desc">سجّل دفع أي بند بضغطة واحدة</p>
+                </div>
+                <button type="button" class="btn btn-soft btn-sm no-print" data-goto="fixed">إدارة الكل</button>
+              </div>
+              <div id="dashUnpaidFixed"></div>
+            </div>
+
+            <div class="card">
+              <div class="card-header">
+                <div>
+                  <h2 class="card-title">آخر الحركات المسجّلة</h2>
+                  <p class="card-desc">تتحدث لحظياً عند كل عملية</p>
+                </div>
+                <button type="button" class="btn btn-soft btn-sm no-print" data-goto="transactions">عرض السجل</button>
+              </div>
+              <div id="dashRecentTx" class="tx-list"></div>
+            </div>
+          </div>
+
+          <!-- Quick Receivables Summary -->
+          <div class="card no-print" id="dashReceivablesCard">
+            <div class="card-header" style="margin-bottom:8px;">
+              <div>
+                <h2 class="card-title">ملخص المستحقات الآجلة</h2>
+                <p class="card-desc">فلوسنا بره عند العملاء ومستحقات الفريلانسرز / الموردين</p>
+              </div>
+              <button type="button" class="btn btn-secondary btn-sm" data-goto="reconcile" data-subtab="receivables">إدارة المستحقات</button>
+            </div>
+            <div id="dashReceivablesSummary" style="display:flex; gap:16px; flex-wrap:wrap; font-size:0.9rem;"></div>
+          </div>
+        </section>
+
+        <!-- ==================== VIEW 2: TRANSACTIONS ==================== -->
+        <section id="view-transactions" class="view" aria-label="سجل الحركات">
+          <div class="card">
+            <div class="card-header no-print">
+              <div>
+                <h2 class="card-title">سجل الحركات المالية</h2>
+                <p class="card-desc" id="txCountLabel">0 حركة في هذا الشهر</p>
+              </div>
+              <div style="display:flex; gap:8px; flex-wrap:wrap;">
+                <button type="button" class="btn btn-secondary btn-sm" id="exportCsvBtn">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M7 10l5 5 5-5M12 15V3"/></svg>
+                  <span>Excel CSV</span>
+                </button>
+                <button type="button" class="btn btn-secondary btn-sm" id="printReportBtn">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 9V2h12v7M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="8"/></svg>
+                  <span>PDF / طباعة</span>
+                </button>
+                <button type="button" class="btn btn-primary btn-sm" id="txViewAddBtn">+ معاملة</button>
+              </div>
+            </div>
+
+            <div class="filters-bar no-print">
+              <div class="search-row">
+                <div class="search-box">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="8"/><path d="M21 21l-4.35-4.35"/></svg>
+                  <input type="search" id="txSearchInput" placeholder="ابحث بالوصف، العميل، البند، أو اسم الموظف...">
+                </div>
+                <select id="txCategoryFilter" class="select" style="width:auto; min-width:150px;">
+                  <option value="all">كل البنود</option>
+                </select>
+                <select id="txServiceFilter" class="select" style="width:auto; min-width:140px;">
+                  <option value="all">كل الأقسام</option>
+                  <option value="تصوير">تصوير</option>
+                  <option value="فيديو">إنتاج فيديو</option>
+                  <option value="بودكاست">صوت / بودكاست</option>
+                  <option value="تصميم">تصميم</option>
+                  <option value="عام">إداري / عام</option>
+                </select>
+              </div>
+
+              <div class="chips-scroll" id="txFilterChips">
+                <button type="button" class="chip active" data-txfilter="all">الكل</button>
+                <button type="button" class="chip" data-txfilter="income">دخل (+)</button>
+                <button type="button" class="chip" data-txfilter="expense">مصروف (−)</button>
+                <button type="button" class="chip" data-txfilter="transfer">تحويل داخلي (⇄)</button>
+                <button type="button" class="chip" data-txfilter="adjustment">تسوية جرد (⚖)</button>
+                <button type="button" class="chip" data-txfilter="cash">💵 كاش فقط</button>
+                <button type="button" class="chip" data-txfilter="bank">💳 بنك / إنستاباي فقط</button>
+              </div>
+            </div>
+
+            <div id="txFilteredSummary" style="display:flex; gap:14px; flex-wrap:wrap; padding:10px 12px; border-radius:var(--r-sm); background:var(--surface-muted); border:1px solid var(--border); margin-bottom:14px; font-size:0.84rem;"></div>
+
+            <div id="txListContainer" class="tx-list"></div>
+          </div>
+        </section>
+
+        <!-- ==================== VIEW 3: FIXED EXPENSES ==================== -->
+        <section id="view-fixed" class="view" aria-label="المصاريف الثابتة">
+          <div class="fixed-summary-grid">
+            <div class="kpi-card">
+              <div class="kpi-label">إجمالي الثابت الشهري</div>
+              <div class="kpi-value" id="fixedTotalVal">0 <span class="kpi-currency">ج.م</span></div>
+            </div>
+            <div class="kpi-card">
+              <div class="kpi-label">مدفوع هذا الشهر</div>
+              <div class="kpi-value kpi-positive" id="fixedPaidVal">0 <span class="kpi-currency">ج.م</span></div>
+            </div>
+            <div class="kpi-card">
+              <div class="kpi-label">متبقي لم يُدفع</div>
+              <div class="kpi-value" style="color:var(--warn);" id="fixedRemVal">0 <span class="kpi-currency">ج.م</span></div>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-header">
+              <div>
+                <h2 class="card-title">بنود المصاريف الثابتة</h2>
+                <p class="card-desc">تُسجَّل مرة واحدة، وكل شهر تعرف إيه مدفوع وإيه لسه وتدفعه بضغطة واحدة</p>
+              </div>
+              <button type="button" class="btn btn-primary btn-sm no-print" id="addFixedBtn">+ بند ثابت جديد</button>
+            </div>
+            <div class="fixed-list" id="fixedListContainer"></div>
+          </div>
+        </section>
+
+        <!-- ==================== VIEW 4: RECONCILE & RECEIVABLES ==================== -->
+        <section id="view-reconcile" class="view" aria-label="الجرد والمستحقات">
+          <div class="subtabs no-print">
+            <button type="button" class="subtab active" data-subtab="cashbank">⚖ جرد الخزنة والبنك</button>
+            <button type="button" class="subtab" data-subtab="receivables">🧾 مستحقات العملاء والديون</button>
+          </div>
+
+          <!-- Sub-panel: Reconciliation -->
+          <div id="subpanel-cashbank">
+            <div class="banner info no-print">
+              <div class="banner-text">
+                <span>💡</span>
+                <span>اكتب المبلغ اللي موجود فعلياً في إيدك (كاش) أو في تطبيق البنك/إنستاباي، وهنطلعلك فوراً لو فيه <strong>زيادة</strong> أو <strong>عجز</strong> ونعملك تسوية واضحة من غير ما نلخبط صافي ربح الشهر.</span>
+              </div>
+            </div>
+
+            <div class="reconcile-grid">
+              <!-- Cash Reconciliation Card -->
+              <div class="recon-card">
+                <div class="card-header" style="margin-bottom:0;">
+                  <div>
+                    <h2 class="card-title">💵 جرد الخزنة (كاش)</h2>
+                    <p class="card-desc">مطابقة الفلوس الموجودة في درج الاستوديو</p>
+                  </div>
+                </div>
+                <div class="recon-book">
+                  <span style="font-size:0.84rem; color:var(--ink-secondary);">الرصيد الدفتري المتوقع</span>
+                  <span class="recon-book-val" id="reconCashExpected">0 ج.م</span>
+                </div>
+                <div class="field">
+                  <label for="reconCashActual">الرصيد الفعلي (المعدود حالياً في إيدك)</label>
+                  <input type="number" step="0.01" inputmode="decimal" id="reconCashActual" class="input amount-input" placeholder="0.00">
+                </div>
+                <div id="reconCashDiffBox" class="recon-diff balanced">
+                  <span>اكتب الرصيد الفعلي لحساب الفرق</span>
+                  <span class="num">—</span>
+                </div>
+                <div class="field">
+                  <label for="reconCashNote">ملاحظة أو سبب الفرق (اختياري)</label>
+                  <input type="text" id="reconCashNote" class="input" placeholder="مثال: فكة زيادة / نثريات غير مسجلة">
+                </div>
+                <button type="button" class="btn btn-primary btn-block" id="commitCashReconBtn">اعتماد تسوية الخزنة</button>
+              </div>
+
+              <!-- Bank Reconciliation Card -->
+              <div class="recon-card">
+                <div class="card-header" style="margin-bottom:0;">
+                  <div>
+                    <h2 class="card-title">💳 جرد البنك / إنستاباي</h2>
+                    <p class="card-desc">مطابقة رصيد الحساب البنكي والمحفظة</p>
+                  </div>
+                </div>
+                <div class="recon-book">
+                  <span style="font-size:0.84rem; color:var(--ink-secondary);">الرصيد الدفتري المتوقع</span>
+                  <span class="recon-book-val" id="reconBankExpected">0 ج.م</span>
+                </div>
+                <div class="field">
+                  <label for="reconBankActual">الرصيد الفعلي (في تطبيق البنك / إنستاباي)</label>
+                  <input type="number" step="0.01" inputmode="decimal" id="reconBankActual" class="input amount-input" placeholder="0.00">
+                </div>
+                <div id="reconBankDiffBox" class="recon-diff balanced">
+                  <span>اكتب الرصيد الفعلي لحساب الفرق</span>
+                  <span class="num">—</span>
+                </div>
+                <div class="field">
+                  <label for="reconBankNote">ملاحظة أو سبب الفرق (اختياري)</label>
+                  <input type="text" id="reconBankNote" class="input" placeholder="مثال: رسوم تحويل بنكي / فوائد">
+                </div>
+                <button type="button" class="btn btn-primary btn-block" id="commitBankReconBtn">اعتماد تسوية البنك</button>
+              </div>
+            </div>
+
+            <div class="card">
+              <div class="card-header">
+                <h2 class="card-title">سجل الجرد والتسويات السابقة</h2>
+              </div>
+              <div class="table-wrap" id="reconHistoryContainer"></div>
+            </div>
+          </div>
+
+          <!-- Sub-panel: Receivables & Debts -->
+          <div id="subpanel-receivables" class="hidden">
+            <div class="fixed-summary-grid" style="grid-template-columns: repeat(2, 1fr);">
+              <div class="kpi-card">
+                <div class="kpi-label">فلوس لينا عند العملاء (متبقي)</div>
+                <div class="kpi-value kpi-positive" id="recOwedToUsVal">0 <span class="kpi-currency">ج.م</span></div>
+              </div>
+              <div class="kpi-card">
+                <div class="kpi-label">فلوس علينا لفريلانسرز / موردين</div>
+                <div class="kpi-value kpi-negative" id="recWeOweVal">0 <span class="kpi-currency">ج.م</span></div>
+              </div>
+            </div>
+
+            <div class="card">
+              <div class="card-header">
+                <div>
+                  <h2 class="card-title">متابعة المستحقات والديون</h2>
+                  <p class="card-desc">عند التحصيل أو الدفع تتحول تلقائياً لمعاملة مسجلة في الخزنة أو البنك</p>
+                </div>
+                <button type="button" class="btn btn-primary btn-sm no-print" id="addReceivableBtn">+ مستحق / دين جديد</button>
+              </div>
+              <div id="receivablesListContainer" class="tx-list"></div>
+            </div>
+          </div>
+        </section>
+
+        <!-- ==================== VIEW 5: SETTINGS, SYNC & PERMISSIONS ==================== -->
+        <section id="view-settings" class="view" aria-label="الصلاحيات والمزامنة والإعدادات">
+          <div class="banner info no-print" style="margin-bottom:16px;">
+            <div class="banner-text">
+              <span>⚖</span>
+              <span><strong>وصول سريع:</strong> افتح شاشة جرد الخزنة والبنك أو متابعة مستحقات العملاء والديون</span>
+            </div>
+            <div class="banner-actions">
+              <button type="button" class="btn btn-primary btn-sm" data-goto="reconcile" data-subtab="cashbank">جرد الخزنة والبنك</button>
+              <button type="button" class="btn btn-secondary btn-sm" data-goto="reconcile" data-subtab="receivables">المستحقات والديون</button>
+            </div>
+          </div>
+          <div class="settings-grid">
+            <!-- Studio Branding & Opening Balances -->
+            <div class="card">
+              <div class="card-header">
+                <div>
+                  <h2 class="card-title">هوية الاستوديو والأرصدة الافتتاحية</h2>
+                  <p class="card-desc">الاسم واللوجو والعملة ورصيد البداية</p>
+                </div>
+              </div>
+
+              <div class="logo-uploader" style="margin-bottom:14px;">
+                <div class="logo-preview">
+                  <img id="settingsLogoPreview" src="./icons/icon-192.png" alt="Logo Preview">
+                </div>
+                <div style="flex:1; min-width:0;">
+                  <div style="font-weight:700; font-size:0.9rem; margin-bottom:4px;">لوجو الاستوديو</div>
+                  <div style="font-size:0.78rem; color:var(--ink-muted); margin-bottom:8px;">ارفع شعار Camgraphy Studio ليظهر في التطبيق والتقارير وعلى كل الأجهزة</div>
+                  <div style="display:flex; gap:8px; flex-wrap:wrap;">
+                    <label class="btn btn-soft btn-sm" style="cursor:pointer;">
+                      <span>رفع اللوجو</span>
+                      <input type="file" id="logoFileInput" accept="image/*" class="hidden">
+                    </label>
+                    <button type="button" class="btn btn-secondary btn-sm" id="resetLogoBtn">استعادة الافتراضي</button>
+                  </div>
+                </div>
+              </div>
+
+              <div class="form-row">
+                <div class="field">
+                  <label for="studioNameInput">اسم الاستوديو</label>
+                  <input type="text" id="studioNameInput" class="input" value="Camgraphy Studio">
+                </div>
+                <div class="field">
+                  <label for="currencyInput">العملة</label>
+                  <input type="text" id="currencyInput" class="input" value="ج.م">
+                </div>
+              </div>
+
+              <div class="form-row">
+                <div class="field">
+                  <label for="openingCashInput">الرصيد الافتتاحي للخزنة (كاش)</label>
+                  <input type="number" step="0.01" inputmode="decimal" id="openingCashInput" class="input num">
+                </div>
+                <div class="field">
+                  <label for="openingBankInput">الرصيد الافتتاحي للبنك / إنستاباي</label>
+                  <input type="number" step="0.01" inputmode="decimal" id="openingBankInput" class="input num">
+                </div>
+              </div>
+
+              <button type="button" class="btn btn-primary btn-block" id="saveBrandingBtn">حفظ بيانات الاستوديو</button>
+            </div>
+
+            <!-- Reports, Backup & Reset -->
+            <div class="card">
+              <div class="card-header">
+                <div>
+                  <h2 class="card-title">التقارير والنسخ الاحتياطي</h2>
+                  <p class="card-desc">احتفظ بنسخة أمان أو ابدأ بأرقامك الحقيقية</p>
+                </div>
+              </div>
+
+              <div style="display:flex; flex-direction:column; gap:10px;">
+                <button type="button" class="btn btn-secondary btn-block" id="settingsExportJsonBtn">
+                  <span>💾 تحميل نسخة احتياطية كاملة (JSON)</span>
+                </button>
+                <label class="btn btn-secondary btn-block" style="cursor:pointer;">
+                  <span>📥 استرجاع نسخة احتياطية (JSON)</span>
+                  <input type="file" id="importJsonInput" accept=".json,application/json" class="hidden">
+                </label>
+                <button type="button" class="btn btn-secondary btn-block" id="settingsExportCsvBtn">
+                  <span>📊 تصدير كل الحركات إلى Excel (CSV عربي)</span>
+                </button>
+                <button type="button" class="btn btn-secondary btn-block" id="settingsPrintBtn">
+                  <span>🖨️ طباعة / حفظ تقرير الشهر PDF</span>
+                </button>
+                <div style="border-top:1px solid var(--border); margin:6px 0;"></div>
+                <button type="button" class="btn btn-soft btn-block" id="reloadDemoBtn">
+                  <span>🧪 إعادة تحميل البيانات التجريبية</span>
+                </button>
+                <button type="button" class="btn btn-danger btn-block" id="startFreshBtn">
+                  <span>🧹 ابدأ من الصفر بأرقامي</span>
+                </button>
+              </div>
+            </div>
+
+            <!-- Real-Time Cloud Sync Card -->
+            <div class="card full-span" id="syncSectionCard">
+              <div class="card-header">
+                <div>
+                  <h2 class="card-title">☁️ المزامنة اللحظية بين الموبايلات والأجهزة</h2>
+                  <p class="card-desc">اربط التطبيق بقاعدة بيانات سحابية مجانية (Supabase أو Firebase) لتتزامن كل معاملة فوراً على الآيفون والأندرويد والكمبيوتر</p>
+                </div>
+                <span class="tag tag-warn" id="syncModeBadge">محلي + فوري بين التبويبات</span>
+              </div>
+
+              <div class="seg-control" id="syncProviderTabs" style="max-width:440px;">
+                <button type="button" class="seg-btn active transfer" data-provider="local">محلي (جهاز واحد)</button>
+                <button type="button" class="seg-btn" data-provider="supabase">Supabase (موصى به)</button>
+                <button type="button" class="seg-btn" data-provider="firebase">Firebase Firestore</button>
+              </div>
+
+              <!-- Local Panel -->
+              <div id="syncPanel-local" class="banner info" style="margin-bottom:0;">
+                <div class="banner-text">
+                  <span>⚡</span>
+                  <span>المزامنة المحلية مفعّلة تلقائياً (أي تبويبين مفتوحين على نفس المتصفح بيتزامنوا لحظياً عبر BroadcastChannel). لاستخدام البرنامج من <strong>أكتر من موبايل</strong> في نفس اللحظة، اختر <strong>Supabase</strong> أو <strong>Firebase</strong> فوق وحط بيانات مشروعك المجاني.</span>
+                </div>
+              </div>
+
+              <!-- Supabase Panel -->
+              <div id="syncPanel-supabase" class="hidden">
+                <div class="form-row">
+                  <div class="field">
+                    <label for="sbUrl">Supabase Project URL</label>
+                    <input type="url" id="sbUrl" class="input num" placeholder="https://xxxxxx.supabase.co" style="direction:ltr; text-align:left;">
+                  </div>
+                  <div class="field">
+                    <label for="sbKey">Supabase Anon Public Key</label>
+                    <input type="password" id="sbKey" class="input num" placeholder="eyJhbGciOi..." style="direction:ltr; text-align:left;">
+                  </div>
+                </div>
+                <div class="form-row">
+                  <div class="field">
+                    <label for="sbWorkspaceId">معرّف مساحة العمل (Workspace ID)</label>
+                    <input type="text" id="sbWorkspaceId" class="input num" value="camgraphy-studio-main" style="direction:ltr; text-align:left;">
+                  </div>
+                  <div class="field">
+                    <label for="sbPasscode">كلمة سر الغرفة المشتركة (للحماية)</label>
+                    <input type="password" id="sbPasscode" class="input num" placeholder="كلمة سر موحدة لأجهزة الاستوديو" style="direction:ltr; text-align:left;">
+                  </div>
+                </div>
+                <div style="display:flex; gap:10px; flex-wrap:wrap;">
+                  <button type="button" class="btn btn-primary" id="saveSupabaseBtn">حفظ والاتصال لحظياً</button>
+                  <button type="button" class="btn btn-secondary" id="showSupabaseSqlBtn">عرض كود إعداد Supabase (SQL)</button>
+                </div>
+              </div>
+
+              <!-- Firebase Panel -->
+              <div id="syncPanel-firebase" class="hidden">
+                <div class="field">
+                  <label for="fbConfigJson">Firebase Config JSON (انسخه من إعدادات مشروع Firebase)</label>
+                  <textarea id="fbConfigJson" class="textarea" placeholder='{"apiKey":"...","authDomain":"...","projectId":"...","appId":"..."}'></textarea>
+                </div>
+                <div class="form-row">
+                  <div class="field">
+                    <label for="fbWorkspaceId">معرّف مساحة العمل (Document ID)</label>
+                    <input type="text" id="fbWorkspaceId" class="input num" value="camgraphy-studio-main" style="direction:ltr; text-align:left;">
+                  </div>
+                  <div class="field">
+                    <label for="fbPasscode">كلمة سر الغرفة المشتركة</label>
+                    <input type="password" id="fbPasscode" class="input num" placeholder="كلمة سر موحدة لأجهزة الاستوديو" style="direction:ltr; text-align:left;">
+                  </div>
+                </div>
+                <div style="display:flex; gap:10px; flex-wrap:wrap;">
+                  <button type="button" class="btn btn-primary" id="saveFirebaseBtn">حفظ والاتصال لحظياً</button>
+                  <button type="button" class="btn btn-secondary" id="showFirebaseRulesBtn">عرض قواعد أمان Firebase</button>
+                </div>
+              </div>
+
+              <div style="display:flex; align-items:center; justify-content:space-between; gap:12px; flex-wrap:wrap; margin-top:14px; padding-top:14px; border-top:1px solid var(--border); font-size:0.82rem; color:var(--ink-muted);">
+                <span id="lastSyncInfo">آخر مزامنة: محلياً فقط</span>
+                <div style="display:flex; gap:8px;">
+                  <button type="button" class="btn btn-soft btn-sm" id="syncNowBtn">مزامنة الآن ↻</button>
+                  <button type="button" class="btn btn-secondary btn-sm" id="copyDeviceLinkBtn">نسخ رابط إعداد الجهاز</button>
+                </div>
+              </div>
+            </div>
+
+            <!-- Team & Permissions Card -->
+            <div class="card full-span">
+              <div class="card-header">
+                <div>
+                  <h2 class="card-title">🔐 الفريق والصلاحيات وحماية الدخول</h2>
+                  <p class="card-desc">حدد لكل شخص في Camgraphy Studio يقدر يشوف إيه ويعمل إيه، برمز دخول PIN مستقل</p>
+                </div>
+                <button type="button" class="btn btn-primary btn-sm" id="addMemberBtn">+ إضافة مستخدم</button>
+              </div>
+
+              <div class="switch-row" style="margin-bottom:14px;">
+                <div>
+                  <div style="font-weight:600; font-size:0.9rem;">تفعيل شاشة القفل برمز PIN عند فتح التطبيق</div>
+                  <div style="font-size:0.78rem; color:var(--ink-muted);">موصى به عند استخدام التطبيق من موبايلات متعددة</div>
+                </div>
+                <label class="switch">
+                  <input type="checkbox" id="pinLockToggle">
+                  <span class="switch-slider"></span>
+                </label>
+              </div>
+
+              <div class="team-list" id="teamListContainer"></div>
+
+              <div style="margin-top:20px; padding-top:16px; border-top:1px solid var(--border);">
+                <h3 style="margin:0 0 10px; font-size:0.94rem; font-weight:700;">مصفوفة الصلاحيات الافتراضية حسب الدور</h3>
+                <div class="table-wrap">
+                  <table class="data-table">
+                    <thead>
+                      <tr>
+                        <th>الصلاحية</th>
+                        <th>مالك / مدير</th>
+                        <th>شريك</th>
+                        <th>محاسب</th>
+                        <th>موظف تسجيل</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      <tr><td>إضافة حركات يومية (دخل / مصروف)</td><td>✓</td><td>✓</td><td>✓</td><td>✓</td></tr>
+                      <tr><td>مشاهدة صافي الربح والأرصدة الكلية</td><td>✓</td><td>✓</td><td>✓</td><td>اختياري</td></tr>
+                      <tr><td>تعديل وحذف الحركات</td><td>✓</td><td>✓</td><td>✓</td><td>حركاته فقط</td></tr>
+                      <tr><td>إدارة المصاريف الثابتة ودفعها</td><td>✓</td><td>✓</td><td>✓</td><td>—</td></tr>
+                      <tr><td>إجراء جرد الخزنة والبنك والتسويات</td><td>✓</td><td>✓</td><td>✓</td><td>—</td></tr>
+                      <tr><td>تصدير تقارير PDF / Excel / JSON</td><td>✓</td><td>✓</td><td>✓</td><td>—</td></tr>
+                      <tr><td>إدارة الفريق والمزامنة وتصفير البيانات</td><td>✓</td><td>—</td><td>—</td><td>—</td></tr>
+                    </tbody>
+                  </table>
+                </div>
+              </div>
+            </div>
+
+            <!-- Audit Log Card -->
+            <div class="card full-span">
+              <div class="card-header">
+                <div>
+                  <h2 class="card-title">📋 سجل الرقابة والتعديلات (Audit Log)</h2>
+                  <p class="card-desc">يعرفك مين سجّل أو عدّل أو حذف أو عمل جرد وإمتى بالظبط</p>
+                </div>
+                <span class="tag tag-neutral" id="auditCountTag">0 عملية</span>
+              </div>
+              <div class="table-wrap" id="auditLogContainer"></div>
+            </div>
+          </div>
+        </section>
+      </main>
+    </div>
+  </div>
+
+  <!-- Mobile Bottom Navigation -->
+  <nav class="bottom-nav no-print" aria-label="التنقل السفلي">
+    <button type="button" class="bnav-item active" data-view="dashboard">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="3" y="3" width="7" height="9" rx="1.5"/><rect x="14" y="3" width="7" height="5" rx="1.5"/><rect x="14" y="12" width="7" height="9" rx="1.5"/><rect x="3" y="16" width="7" height="5" rx="1.5"/></svg>
+      <span>الملخص</span>
+    </button>
+    <button type="button" class="bnav-item" data-view="transactions">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"/></svg>
+      <span>الحركات</span>
+    </button>
+    <button type="button" class="bnav-fab" id="mobileFabBtn" aria-label="تسجيل معاملة جديدة">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>
+    </button>
+    <button type="button" class="bnav-item" data-view="fixed">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg>
+      <span>الثابتة</span>
+    </button>
+    <button type="button" class="bnav-item" data-view="settings">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M4.93 4.93l2.12 2.12M16.95 16.95l2.12 2.12M2 12h3M19 12h3M4.93 19.07l2.12-2.12M16.95 7.05l2.12-2.12"/></svg>
+      <span>المزيد</span>
+    </button>
+  </nav>
+
+  <!-- ==================== MODALS ==================== -->
+
+  <!-- Add / Edit Transaction Modal -->
+  <div id="txModal" class="modal-backdrop hidden" role="dialog" aria-modal="true">
+    <div class="modal">
+      <div class="modal-header">
+        <h3 class="modal-title" id="txModalTitle">تسجيل معاملة جديدة</h3>
+        <button type="button" class="icon-btn" data-close="txModal" aria-label="إغلاق">✕</button>
+      </div>
+      <form id="txForm">
+        <input type="hidden" id="txEditId">
+        <div class="seg-control" id="txTypeControl">
+          <button type="button" class="seg-btn active income" data-txtype="income">دخل (+)</button>
+          <button type="button" class="seg-btn" data-txtype="expense">مصروف (−)</button>
+          <button type="button" class="seg-btn" data-txtype="transfer">تحويل داخلي (⇄)</button>
+        </div>
+
+        <div class="field">
+          <label for="txAmountInput">المبلغ (<span id="txCurrencyLabel">ج.م</span>)</label>
+          <input type="number" step="0.01" min="0.01" inputmode="decimal" id="txAmountInput" class="input amount-input" placeholder="0.00" required>
+        </div>
+
+        <!-- Account Selection (Income / Expense) -->
+        <div id="txSingleAccountWrap" class="field">
+          <label id="txAccountLabel">طريقة الدفع / الاستلام</label>
+          <div class="pill-toggle">
+            <button type="button" class="pill-opt active" data-acc="cash">💵 الخزنة (كاش)</button>
+            <button type="button" class="pill-opt" data-acc="bank">💳 البنك / إنستاباي</button>
+          </div>
+        </div>
+
+        <!-- Transfer Selection -->
+        <div id="txTransferWrap" class="hidden">
+          <div class="field">
+            <label>اتجاه التحويل الداخلي (لا يُحسب ربح ولا خسارة)</label>
+            <div class="pill-toggle">
+              <button type="button" class="pill-opt active" data-dir="bank_to_cash">بنك ⬅ كاش (سحب)</button>
+              <button type="button" class="pill-opt" data-dir="cash_to_bank">كاش ⬅ بنك (إيداع)</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="form-row" id="txCatServiceRow">
+          <div class="field">
+            <label for="txCategorySelect">البند / التصنيف</label>
+            <select id="txCategorySelect" class="select"></select>
+          </div>
+          <div class="field">
+            <label for="txServiceSelect">قسم الاستوديو</label>
+            <select id="txServiceSelect" class="select">
+              <option value="تصوير">📸 تصوير</option>
+              <option value="فيديو">🎬 إنتاج فيديو</option>
+              <option value="بودكاست">🎙️ صوت / بودكاست</option>
+              <option value="تصميم">🎨 تصميم</option>
+              <option value="عام">🏢 إداري / عام</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="form-row">
+          <div class="field">
+            <label for="txDescInput">الوصف / اسم العميل</label>
+            <input type="text" id="txDescInput" class="input" placeholder="مثال: سيشن براند X / خامات إضاءة">
+          </div>
+          <div class="field">
+            <label for="txDateInput">التاريخ</label>
+            <input type="date" id="txDateInput" class="input num" required>
+          </div>
+        </div>
+
+        <div class="modal-footer">
+          <button type="button" class="btn btn-secondary" data-close="txModal">إلغاء</button>
+          <button type="submit" class="btn btn-primary" id="txSaveBtn">حفظ المعاملة</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Fixed Expense Modal -->
+  <div id="fixedModal" class="modal-backdrop hidden" role="dialog" aria-modal="true">
+    <div class="modal">
+      <div class="modal-header">
+        <h3 class="modal-title" id="fixedModalTitle">إضافة مصروف ثابت</h3>
+        <button type="button" class="icon-btn" data-close="fixedModal" aria-label="إغلاق">✕</button>
+      </div>
+      <form id="fixedForm">
+        <input type="hidden" id="fixedEditId">
+        <div class="field">
+          <label for="fixedNameInput">اسم البند الثابت</label>
+          <input type="text" id="fixedNameInput" class="input" placeholder="مثال: إيجار Camgraphy Studio" required>
+        </div>
+        <div class="form-row">
+          <div class="field">
+            <label for="fixedAmountInput">القيمة الشهرية</label>
+            <input type="number" step="0.01" min="0.01" inputmode="decimal" id="fixedAmountInput" class="input num" required>
+          </div>
+          <div class="field">
+            <label for="fixedDueDayInput">يوم الاستحقاق بالشهر</label>
+            <input type="number" min="1" max="31" id="fixedDueDayInput" class="input num" value="1">
+          </div>
+        </div>
+        <div class="form-row">
+          <div class="field">
+            <label for="fixedCatSelect">التصنيف</label>
+            <select id="fixedCatSelect" class="select"></select>
+          </div>
+          <div class="field">
+            <label for="fixedDefaultAccSelect">طريقة الدفع المفضلة</label>
+            <select id="fixedDefaultAccSelect" class="select">
+              <option value="bank">💳 البنك / إنستاباي</option>
+              <option value="cash">💵 الخزنة (كاش)</option>
+            </select>
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-secondary" data-close="fixedModal">إلغاء</button>
+          <button type="submit" class="btn btn-primary">حفظ البند الثابت</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Pay Fixed Expense Quick Modal -->
+  <div id="payFixedModal" class="modal-backdrop hidden" role="dialog" aria-modal="true">
+    <div class="modal" style="max-width:420px;">
+      <div class="modal-header">
+        <h3 class="modal-title">تأكيد دفع المصروف الثابت</h3>
+        <button type="button" class="icon-btn" data-close="payFixedModal" aria-label="إغلاق">✕</button>
+      </div>
+      <p id="payFixedDesc" style="margin:0 0 14px; color:var(--ink-secondary); font-size:0.92rem;"></p>
+      <div class="field">
+        <label for="payFixedAmount">المبلغ المدفوع فعلياً</label>
+        <input type="number" step="0.01" inputmode="decimal" id="payFixedAmount" class="input amount-input">
+      </div>
+      <div class="field">
+        <label>اتدفع منين؟</label>
+        <div class="pill-toggle" id="payFixedAccToggle">
+          <button type="button" class="pill-opt active" data-acc="bank">💳 البنك / إنستاباي</button>
+          <button type="button" class="pill-opt" data-acc="cash">💵 الخزنة (كاش)</button>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-secondary" data-close="payFixedModal">إلغاء</button>
+        <button type="button" class="btn btn-primary" id="confirmPayFixedBtn">تأكيد وتسجيل الدفع</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Receivable / Debt Modal -->
+  <div id="recModal" class="modal-backdrop hidden" role="dialog" aria-modal="true">
+    <div class="modal">
+      <div class="modal-header">
+        <h3 class="modal-title">إضافة مستحق / دين</h3>
+        <button type="button" class="icon-btn" data-close="recModal" aria-label="إغلاق">✕</button>
+      </div>
+      <form id="recForm">
+        <div class="field">
+          <label>النوع</label>
+          <div class="pill-toggle" id="recKindToggle">
+            <button type="button" class="pill-opt active" data-kind="owed_to_us">💰 لينا عند عميل</button>
+            <button type="button" class="pill-opt" data-kind="we_owe">🧾 علينا لفريلانسر / مورد</button>
+          </div>
+        </div>
+        <div class="form-row">
+          <div class="field">
+            <label for="recPartyInput">الاسم (العميل / الشخص)</label>
+            <input type="text" id="recPartyInput" class="input" placeholder="مثال: براند لومير / أحمد المونتير" required>
+          </div>
+          <div class="field">
+            <label for="recAmountInput">المبلغ</label>
+            <input type="number" step="0.01" min="0.01" inputmode="decimal" id="recAmountInput" class="input num" required>
+          </div>
+        </div>
+        <div class="form-row">
+          <div class="field">
+            <label for="recDueDateInput">تاريخ الاستحقاق</label>
+            <input type="date" id="recDueDateInput" class="input num">
+          </div>
+          <div class="field">
+            <label for="recNoteInput">بيان / مشروع</label>
+            <input type="text" id="recNoteInput" class="input" placeholder="مثال: باقي تصوير حملة الشتاء">
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-secondary" data-close="recModal">إلغاء</button>
+          <button type="submit" class="btn btn-primary">حفظ</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Settle Receivable Quick Modal -->
+  <div id="settleRecModal" class="modal-backdrop hidden" role="dialog" aria-modal="true">
+    <div class="modal" style="max-width:400px;">
+      <div class="modal-header">
+        <h3 class="modal-title" id="settleRecTitle">تسوية المستحق</h3>
+        <button type="button" class="icon-btn" data-close="settleRecModal" aria-label="إغلاق">✕</button>
+      </div>
+      <p id="settleRecDesc" style="margin:0 0 14px; font-size:0.9rem; color:var(--ink-secondary);"></p>
+      <div class="field">
+        <label>تمت العملية عبر:</label>
+        <div class="pill-toggle" id="settleRecAccToggle">
+          <button type="button" class="pill-opt active" data-acc="bank">💳 البنك / إنستاباي</button>
+          <button type="button" class="pill-opt" data-acc="cash">💵 الخزنة (كاش)</button>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-secondary" data-close="settleRecModal">إلغاء</button>
+        <button type="button" class="btn btn-primary" id="confirmSettleRecBtn">تأكيد وتسجيل المعاملة</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Team Member Modal -->
+  <div id="memberModal" class="modal-backdrop hidden" role="dialog" aria-modal="true">
+    <div class="modal">
+      <div class="modal-header">
+        <h3 class="modal-title" id="memberModalTitle">إضافة مستخدم جديد</h3>
+        <button type="button" class="icon-btn" data-close="memberModal" aria-label="إغلاق">✕</button>
+      </div>
+      <form id="memberForm">
+        <input type="hidden" id="memberEditId">
+        <div class="form-row">
+          <div class="field">
+            <label for="memberNameInput">الاسم</label>
+            <input type="text" id="memberNameInput" class="input" placeholder="مثال: كريم / سارة" required>
+          </div>
+          <div class="field">
+            <label for="memberPinInput">رمز الدخول (PIN - 4 أرقام)</label>
+            <input type="text" id="memberPinInput" class="input num" maxlength="4" pattern="\d{4}" inputmode="numeric" placeholder="1234" required>
+          </div>
+        </div>
+        <div class="field">
+          <label for="memberRoleSelect">الدور الوظيفي</label>
+          <select id="memberRoleSelect" class="select">
+            <option value="owner">مالك / مدير (صلاحيات كاملة)</option>
+            <option value="partner">شريك (تقارير وحركات وجرد)</option>
+            <option value="accountant">محاسب (حركات وجرد وتقارير)</option>
+            <option value="staff">موظف تسجيل (إضافة سريعة)</option>
+          </select>
+        </div>
+        <div class="field">
+          <label>تخصيص الصلاحيات الدقيقة لهذا المستخدم</label>
+          <div class="perm-grid" id="memberPermsGrid"></div>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-secondary" data-close="memberModal">إلغاء</button>
+          <button type="submit" class="btn btn-primary">حفظ المستخدم</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Cloud SQL / Rules Helper Modal -->
+  <div id="codeHelperModal" class="modal-backdrop hidden" role="dialog" aria-modal="true">
+    <div class="modal wide">
+      <div class="modal-header">
+        <h3 class="modal-title" id="codeHelperTitle">كود الإعداد السحابي</h3>
+        <button type="button" class="icon-btn" data-close="codeHelperModal" aria-label="إغلاق">✕</button>
+      </div>
+      <p id="codeHelperDesc" style="margin:0 0 12px; font-size:0.86rem; color:var(--ink-secondary);"></p>
+      <div class="code-box" id="codeHelperBox"></div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-secondary" data-close="codeHelperModal">إغلاق</button>
+        <button type="button" class="btn btn-primary" id="copyCodeHelperBtn">نسخ الكود</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Start Fresh Modal -->
+  <div id="startFreshModal" class="modal-backdrop hidden" role="dialog" aria-modal="true">
+    <div class="modal" style="max-width:440px;">
+      <div class="modal-header">
+        <h3 class="modal-title">ابدأ من الصفر بأرقامك الحقيقية</h3>
+        <button type="button" class="icon-btn" data-close="startFreshModal" aria-label="إغلاق">✕</button>
+      </div>
+      <p style="margin:0 0 14px; font-size:0.88rem; color:var(--ink-secondary);">هيتم حذف البيانات التجريبية فقط (الاسم واللوجو والفريق هيفضلوا زي ما هما). اكتب الرصيد الموجود فعلياً دلوقتي عشان الجرد يبدأ مظبوط من أول يوم.</p>
+      <div class="form-row">
+        <div class="field">
+          <label for="freshCashInput">الرصيد الحالي بالخزنة (كاش)</label>
+          <input type="number" step="0.01" inputmode="decimal" id="freshCashInput" class="input num" value="0">
+        </div>
+        <div class="field">
+          <label for="freshBankInput">الرصيد الحالي بالبنك / إنستاباي</label>
+          <input type="number" step="0.01" inputmode="decimal" id="freshBankInput" class="input num" value="0">
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-secondary" data-close="startFreshModal">إلغاء</button>
+        <button type="button" class="btn btn-danger-solid" id="confirmStartFreshBtn">تصفير والبدء الآن</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Mobile More Quick Sheet (for Reconcile link from bottom nav if needed) -->
+  <div id="toastContainer" class="toast-container" aria-live="polite"></div>
+
+  <script src="./sync.js"></script>
+  <script src="./app.js"></script>
+</body>
+</html>
