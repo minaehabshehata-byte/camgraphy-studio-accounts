@@ -203,7 +203,7 @@
 
     return {
       isDemo: true,
-      meta: { updatedAt: now, version: 1 },
+      meta: { updatedAt: 0, version: 1 },
       settings: {
         studioName: 'Camgraphy Studio',
         currency: 'ج.م',
