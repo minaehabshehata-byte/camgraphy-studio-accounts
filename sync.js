@@ -236,6 +236,8 @@ service cloud.firestore {
     async connect() {
       await this.disconnect();
 
+      this.config.provider = 'supabase'; // المزامنة دايماً عن طريق الحساب المسجل
+
       if (this.config.provider === 'local') {
         this.setStatus('local', 'محلي + فوري بين التبويبات');
         return;
@@ -254,22 +256,11 @@ service cloud.firestore {
     }
 
     async connectSupabase() {
-      const url = (this.config.sbUrl || '').trim();
-      const key = (this.config.sbKey || '').trim();
       const wsId = (this.config.workspaceId || 'camgraphy-studio-main').trim();
-
-      if (!url || !key) {
-        this.setStatus('error', 'أكمل رابط ومفتاح Supabase');
-        return;
-      }
 
       this.setStatus('connecting', 'جاري الاتصال بـ Supabase...');
       try {
-        await loadScript('https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js');
-        if (!window.supabase || !window.supabase.createClient) {
-          throw new Error('لم يتم تحميل مكتبة Supabase');
-        }
-        this.supabase = window.supabase.createClient(url, key);
+        this.supabase = await window.camgraphyAuth;
         const passHash = await hashPasscode(this.config.passcode);
 
         // Initial pull

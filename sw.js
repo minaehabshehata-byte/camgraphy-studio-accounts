@@ -1,9 +1,10 @@
 /* Camgraphy Studio — Service Worker (Offline-first PWA shell) */
-const CACHE_NAME = 'camgraphy-studio-v2';
+const CACHE_NAME = 'camgraphy-studio-v3';
 const APP_SHELL = [
   './',
   './index.html',
   './styles.css',
+  './auth.js',
   './sync.js',
   './app.js',
   './manifest.webmanifest',
